@@ -314,4 +314,44 @@ public class ClickGuiScreen extends Screen {
                 searchQuery = searchQuery.substring(0, searchQuery.length() - 1);
                 return true;
             }
-            if (keyCode == GLFW.
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                searchFocused = false;
+                searchQuery = "";
+                return true;
+            }
+        }
+
+        return super.keyPressed(input);
+    }
+
+    @Override
+    public boolean charTyped(CharInput input) {
+        if (searchFocused && input.isValidChar()) {
+            searchQuery += input.asString();
+            return true;
+        }
+        return super.charTyped(input);
+    }
+
+    @Override
+    public void close() {
+        AnvarClient.getInstance().getConfigManager().save(AnvarClient.getInstance().getModuleManager());
+        super.close();
+    }
+
+    private boolean isInside(double mx, double my, int x, int y, int w, int h) {
+        return mx >= x && mx <= x + w && my >= y && my <= y + h;
+    }
+
+    private String getKeyName(int keyCode) {
+        if (keyCode == GLFW.GLFW_KEY_UNKNOWN) return "None";
+        String name = GLFW.glfwGetKeyName(keyCode, 0);
+        if (name != null) return name.toUpperCase(Locale.ROOT);
+        return switch (keyCode) {
+            case GLFW.GLFW_KEY_RIGHT_SHIFT -> "RSHIFT";
+            case GLFW.GLFW_KEY_LEFT_SHIFT -> "LSHIFT";
+            case GLFW.GLFW_KEY_SPACE -> "SPACE";
+            default -> "KEY_" + keyCode;
+        };
+    }
+}
