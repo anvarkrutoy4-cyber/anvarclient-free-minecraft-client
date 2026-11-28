@@ -12,8 +12,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.12'
-      - run: gradle build
+      - name: Build Mod JAR
+        run: |
+          DIR=$(dirname "$(find . -maxdepth 3 -name 'build.gradle' | head -n 1)")
+          cd "$DIR" && gradle build
       - uses: actions/upload-artifact@v4
         with:
           name: anvar-client-1.21.11-jar
-          path: build/libs/*.jar
+          path: "**/build/libs/*.jar"
