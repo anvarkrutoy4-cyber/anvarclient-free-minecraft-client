@@ -11,7 +11,7 @@ jobs:
           distribution: 'temurin'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.12'
+          gradle-version: '9.2.1'
       - name: Build Mod JAR
         run: |
           DIR=$(dirname "$(find . -maxdepth 3 -name 'build.gradle' | head -n 1)")
