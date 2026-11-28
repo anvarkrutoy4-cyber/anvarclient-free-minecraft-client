@@ -7,6 +7,8 @@ import dev.anvar.client.module.Module;
 import dev.anvar.client.module.ModuleManager;
 import dev.anvar.client.module.impl.misc.ClickGuiModule;
 import dev.anvar.client.setting.*;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -55,6 +57,9 @@ public class ClickGuiScreen extends Screen {
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         renderBackground(ctx, mouseX, mouseY, delta);
 
+        TextRenderer tr = MinecraftClient.getInstance().textRenderer;
+        if (tr == null) return;
+
         ModuleManager mm = AnvarClient.getInstance().getModuleManager();
         ConfigManager cm = AnvarClient.getInstance().getConfigManager();
         ClickGuiModule guiMod = mm.getModule(ClickGuiModule.class);
@@ -71,7 +76,7 @@ public class ClickGuiScreen extends Screen {
         }
         String searchDisplay = searchQuery.isEmpty() && !searchFocused ? "Search Anvar Client..." : searchQuery + (searchFocused && (System.currentTimeMillis() / 500) % 2 == 0 ? "_" : "");
         int searchTextColor = searchQuery.isEmpty() && !searchFocused ? 0xFF6B7280 : 0xFFF3F4F6;
-        ctx.drawText(this.textRenderer, searchDisplay, searchX + 10, searchY + 7, searchTextColor, true);
+        ctx.drawText(tr, searchDisplay, searchX + 10, searchY + 7, searchTextColor, true);
 
         if (draggingSlider != null) {
             double pct = Math.max(0.0, Math.min(1.0, (double) (mouseX - sliderX) / sliderWidth));
@@ -106,13 +111,13 @@ public class ClickGuiScreen extends Screen {
             RenderUtils.drawRoundedRect(ctx, px, py, PANEL_WIDTH, totalH, 7, 0xE811131C);
             RenderUtils.drawRoundedRect(ctx, px, py, PANEL_WIDTH, HEADER_HEIGHT, 7, 0xFF171A26);
             RenderUtils.drawHorizontalGradient(ctx, px + 6, py, PANEL_WIDTH - 12, 2, c1, c2);
-            ctx.drawText(this.textRenderer, cat.getIcon() + " " + cat.getLabel(), px + 9, py + 8, 0xFFF9FAFB, true);
+            ctx.drawText(tr, cat.getIcon() + " " + cat.getLabel(), px + 9, py + 8, 0xFFF9FAFB, true);
 
             String countStr = String.valueOf(modules.size());
-            ctx.drawText(this.textRenderer, countStr, px + PANEL_WIDTH - this.textRenderer.getWidth(countStr) - 9, py + 8, 0xFF9CA3AF, true);
+            ctx.drawText(tr, countStr, px + PANEL_WIDTH - tr.getWidth(countStr) - 9, py + 8, 0xFF9CA3AF, true);
 
             if (modules.isEmpty()) {
-                ctx.drawText(this.textRenderer, "No modules", px + 10, py + HEADER_HEIGHT + 8, 0xFF6B7280, true);
+                ctx.drawText(tr, "No modules", px + 10, py + HEADER_HEIGHT + 8, 0xFF6B7280, true);
                 continue;
             }
 
@@ -125,20 +130,20 @@ public class ClickGuiScreen extends Screen {
                     : (hovered ? 0xFF202536 : 0xFF171A26);
 
                 RenderUtils.drawRoundedRect(ctx, px + 4, curY, PANEL_WIDTH - 8, MODULE_HEIGHT, 5, cardColor);
-                ctx.drawText(this.textRenderer, m.getName(), px + 10, curY + 6, m.isEnabled() ? 0xFFFFFFFF : 0xFFD1D5DB, true);
-                ctx.drawText(this.textRenderer, m.isExpanded() ? "▾" : "▸", px + PANEL_WIDTH - 16, curY + 6, 0xFF9CA3AF, true);
+                ctx.drawText(tr, m.getName(), px + 10, curY + 6, m.isEnabled() ? 0xFFFFFFFF : 0xFFD1D5DB, true);
+                ctx.drawText(tr, m.isExpanded() ? "▾" : "▸", px + PANEL_WIDTH - 16, curY + 6, 0xFF9CA3AF, true);
 
                 curY += MODULE_HEIGHT + 3;
 
                 if (m.isExpanded()) {
                     for (Setting<?> s : m.getSettings()) {
                         if (!s.isVisible()) continue;
-                        renderSetting(ctx, s, px + 6, curY, PANEL_WIDTH - 12, c1, c2);
+                        renderSetting(ctx, tr, s, px + 6, curY, PANEL_WIDTH - 12, c1, c2);
                         curY += SETTING_HEIGHT + 2;
                     }
                     RenderUtils.drawRoundedRect(ctx, px + 6, curY, PANEL_WIDTH - 12, SETTING_HEIGHT, 4, 0xFF141722);
                     String keyName = (bindingModule == m) ? "Press key..." : getKeyName(m.getKeyCode());
-                    ctx.drawText(this.textRenderer, "Bind: " + keyName, px + 11, curY + 5, bindingModule == m ? c2 : 0xFF9CA3AF, true);
+                    ctx.drawText(tr, "Bind: " + keyName, px + 11, curY + 5, bindingModule == m ? c2 : 0xFF9CA3AF, true);
                     curY += SETTING_HEIGHT + 4;
                 }
             }
@@ -150,24 +155,24 @@ public class ClickGuiScreen extends Screen {
         RenderUtils.drawSoftShadow(ctx, barX, barY, barW, barH, 6, 3);
         RenderUtils.drawRoundedRect(ctx, barX, barY, barW, barH, 6, 0xE612141E);
 
-        drawFooterButton(ctx, barX + 6, barY + 3, 72, 16, "Save Config", mouseX, mouseY, c1);
-        drawFooterButton(ctx, barX + 84, barY + 3, 72, 16, "Load Config", mouseX, mouseY, c1);
-        drawFooterButton(ctx, barX + 162, barY + 3, 72, 16, "Reset GUI", mouseX, mouseY, c1);
+        drawFooterButton(ctx, tr, barX + 6, barY + 3, 72, 16, "Save Config", mouseX, mouseY, c1);
+        drawFooterButton(ctx, tr, barX + 84, barY + 3, 72, 16, "Load Config", mouseX, mouseY, c1);
+        drawFooterButton(ctx, tr, barX + 162, barY + 3, 72, 16, "Reset GUI", mouseX, mouseY, c1);
 
         super.render(ctx, mouseX, mouseY, delta);
     }
 
-    private void drawFooterButton(DrawContext ctx, int x, int y, int w, int h, String text, int mouseX, int mouseY, int accent) {
+    private void drawFooterButton(DrawContext ctx, TextRenderer tr, int x, int y, int w, int h, String text, int mouseX, int mouseY, int accent) {
         boolean hover = isInside(mouseX, mouseY, x, y, w, h);
         RenderUtils.drawRoundedRect(ctx, x, y, w, h, 4, hover ? RenderUtils.withAlpha(accent, 180) : 0xFF1C2030);
-        ctx.drawText(this.textRenderer, text, x + (w - this.textRenderer.getWidth(text)) / 2, y + 4, 0xFFF3F4F6, true);
+        ctx.drawText(tr, text, x + (w - tr.getWidth(text)) / 2, y + 4, 0xFFF3F4F6, true);
     }
 
-    private void renderSetting(DrawContext ctx, Setting<?> s, int x, int y, int w, int c1, int c2) {
+    private void renderSetting(DrawContext ctx, TextRenderer tr, Setting<?> s, int x, int y, int w, int c1, int c2) {
         RenderUtils.drawRoundedRect(ctx, x, y, w, SETTING_HEIGHT, 4, 0xFF141722);
 
         if (s instanceof BooleanSetting bs) {
-            ctx.drawText(this.textRenderer, bs.getName(), x + 5, y + 5, 0xFFD1D5DB, true);
+            ctx.drawText(tr, bs.getName(), x + 5, y + 5, 0xFFD1D5DB, true);
             int pillW = 20, pillH = 10;
             int pillX = x + w - pillW - 5;
             int pillY = y + 4;
@@ -176,8 +181,8 @@ public class ClickGuiScreen extends Screen {
             RenderUtils.drawRoundedRect(ctx, knobX, pillY + 1, 8, 8, 4, 0xFFFFFFFF);
         } else if (s instanceof NumberSetting ns) {
             String valStr = ns.getStep() >= 1.0 ? String.valueOf(ns.getInt()) : String.format(Locale.ROOT, "%.1f", ns.getValue());
-            ctx.drawText(this.textRenderer, ns.getName(), x + 5, y + 2, 0xFFD1D5DB, true);
-            ctx.drawText(this.textRenderer, valStr, x + w - this.textRenderer.getWidth(valStr) - 5, y + 2, c2, true);
+            ctx.drawText(tr, ns.getName(), x + 5, y + 2, 0xFFD1D5DB, true);
+            ctx.drawText(tr, valStr, x + w - tr.getWidth(valStr) - 5, y + 2, c2, true);
 
             int barX = x + 5, barY = y + 13, barW = w - 10;
             RenderUtils.drawRoundedRect(ctx, barX, barY, barW, 3, 1, 0xFF282D3E);
@@ -185,11 +190,11 @@ public class ClickGuiScreen extends Screen {
             int fillW = Math.max(2, (int) Math.round(barW * pct));
             RenderUtils.drawHorizontalGradient(ctx, barX, barY, fillW, 3, c1, c2);
         } else if (s instanceof ModeSetting ms) {
-            ctx.drawText(this.textRenderer, ms.getName(), x + 5, y + 5, 0xFFD1D5DB, true);
+            ctx.drawText(tr, ms.getName(), x + 5, y + 5, 0xFFD1D5DB, true);
             String val = ms.getValue();
-            ctx.drawText(this.textRenderer, val, x + w - this.textRenderer.getWidth(val) - 5, y + 5, c2, true);
+            ctx.drawText(tr, val, x + w - tr.getWidth(val) - 5, y + 5, c2, true);
         } else if (s instanceof ColorSetting cs) {
-            ctx.drawText(this.textRenderer, cs.getName(), x + 5, y + 5, 0xFFD1D5DB, true);
+            ctx.drawText(tr, cs.getName(), x + 5, y + 5, 0xFFD1D5DB, true);
             RenderUtils.drawRoundedRect(ctx, x + w - 19, y + 4, 14, 10, 3, cs.getValue());
         }
     }
@@ -309,44 +314,4 @@ public class ClickGuiScreen extends Screen {
                 searchQuery = searchQuery.substring(0, searchQuery.length() - 1);
                 return true;
             }
-            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-                searchFocused = false;
-                searchQuery = "";
-                return true;
-            }
-        }
-
-        return super.keyPressed(input);
-    }
-
-    @Override
-    public boolean charTyped(CharInput input) {
-        if (searchFocused && input.isValidChar()) {
-            searchQuery += input.asString();
-            return true;
-        }
-        return super.charTyped(input);
-    }
-
-    @Override
-    public void close() {
-        AnvarClient.getInstance().getConfigManager().save(AnvarClient.getInstance().getModuleManager());
-        super.close();
-    }
-
-    private boolean isInside(double mx, double my, int x, int y, int w, int h) {
-        return mx >= x && mx <= x + w && my >= y && my <= y + h;
-    }
-
-    private String getKeyName(int keyCode) {
-        if (keyCode == GLFW.GLFW_KEY_UNKNOWN) return "None";
-        String name = GLFW.glfwGetKeyName(keyCode, 0);
-        if (name != null) return name.toUpperCase(Locale.ROOT);
-        return switch (keyCode) {
-            case GLFW.GLFW_KEY_RIGHT_SHIFT -> "RSHIFT";
-            case GLFW.GLFW_KEY_LEFT_SHIFT -> "LSHIFT";
-            case GLFW.GLFW_KEY_SPACE -> "SPACE";
-            default -> "KEY_" + keyCode;
-        };
-    }
-}
+            if (keyCode == GLFW.
