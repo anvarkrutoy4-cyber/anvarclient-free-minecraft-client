@@ -212,7 +212,7 @@ public class HudRenderer {
         String main = String.format("XYZ: %d, %d, %d", px, py, pz);
         if (mod.showDirection.isEnabled()) {
             Direction dir = mc.player.getHorizontalFacing();
-            main += " [" + dir.getName().toUpperCase(Locale.ROOT) + "]";
+            main += " [" + dir.name() + "]";
         }
 
         String sub = null;
